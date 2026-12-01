@@ -13,7 +13,7 @@ export function RecentTransactions({ transactions }: RecentTransactionsProps) {
       <p className="text-sm text-muted-foreground">
         No transactions recorded yet.{' '}
         <Link href="/accounting/income" className="text-primary hover:underline">
-          Add your first income entry
+          Add income entry
         </Link>
       </p>
     );

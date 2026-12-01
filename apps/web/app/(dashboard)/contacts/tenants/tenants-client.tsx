@@ -94,7 +94,7 @@ export function TenantsClient({ orgId }: TenantsClientProps) {
       ) : tenants.length === 0 ? (
         <div className="rounded-lg border bg-card p-12 text-center">
           <p className="text-muted-foreground mb-4">No tenants yet</p>
-          <Button onClick={handleAdd}>Add your first tenant</Button>
+          <Button onClick={handleAdd}>Add tenant</Button>
         </div>
       ) : (
         <div className="rounded-lg border">

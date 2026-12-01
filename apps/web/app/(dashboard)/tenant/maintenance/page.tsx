@@ -118,7 +118,7 @@ export default function TenantMaintenancePage() {
           <CardContent className="py-8 text-center">
             <p className="text-muted-foreground">No maintenance requests yet.</p>
             {hasLease && (
-              <Button className="mt-4" onClick={() => setDialogOpen(true)}>Submit your first request</Button>
+              <Button className="mt-4" onClick={() => setDialogOpen(true)}>Submit a request</Button>
             )}
           </CardContent>
         </Card>

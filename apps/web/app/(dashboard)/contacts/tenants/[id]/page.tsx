@@ -178,7 +178,7 @@ export default function TenantDetailPage() {
           <div className="rounded-lg border bg-card p-8 text-center">
             <p className="text-muted-foreground mb-4">No leases yet</p>
             <Button onClick={() => { setEditingLease(null); setLeaseDialogOpen(true); }}>
-              Add first lease
+              Add lease
             </Button>
           </div>
         ) : (

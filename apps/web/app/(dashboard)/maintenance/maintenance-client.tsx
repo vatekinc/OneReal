@@ -116,7 +116,7 @@ export function MaintenanceClient({ orgId }: MaintenanceClientProps) {
       ) : !displayRequests || displayRequests.length === 0 ? (
         <div className="rounded-lg border bg-card p-12 text-center">
           <p className="text-muted-foreground mb-4">No maintenance requests yet</p>
-          <Button onClick={handleNew}>Create your first request</Button>
+          <Button onClick={handleNew}>New request</Button>
         </div>
       ) : (
         <div className="rounded-lg border">

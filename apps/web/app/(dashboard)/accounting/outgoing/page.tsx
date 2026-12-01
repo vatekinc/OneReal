@@ -23,6 +23,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { Invoice } from '@onereal/types';
 
 const DATE_RANGES = [
+  { value: 'outstanding', label: 'Outstanding' },
   { value: 'current_month', label: 'This Month' },
   { value: 'current_year', label: 'This Year' },
   { value: '3yr', label: '3yr' },
@@ -37,12 +38,20 @@ export default function OutgoingPage() {
   const queryClient = useQueryClient();
 
   const [tab, setTab] = useState<TabValue>('open');
-  const [dateRange, setDateRange] = useState('current_month');
+  const [dateRange, setDateRange] = useState('outstanding');
   const [search, setSearch] = useState('');
   const [propertyFilter, setPropertyFilter] = useState('');
   const [vendorFilter, setVendorFilter] = useState('');
 
-  const resolvedDates = useMemo(() => resolveDateRange(dateRange), [dateRange]);
+  // 'outstanding' = everything due on or before today (local date), no lower bound
+  const resolvedDates = useMemo<{ from?: string; to?: string } | undefined>(() => {
+    if (dateRange === 'outstanding') {
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return { to: today };
+    }
+    return resolveDateRange(dateRange);
+  }, [dateRange]);
 
   const [invoiceDialogOpen, setInvoiceDialogOpen] = useState(false);
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
@@ -191,9 +200,9 @@ export default function OutgoingPage() {
       ) : invoices.length === 0 ? (
         <div className="rounded-lg border bg-card p-12 text-center">
           <p className="text-muted-foreground mb-4">
-            {tab === 'open' ? 'No open bills' : tab === 'paid' ? 'No paid bills' : 'No bills yet'}
+            {tab === 'open' ? 'No open bills' : tab === 'paid' ? 'No paid bills' : 'No bills for this period'}
           </p>
-          <Button onClick={handleNewInvoice}>Create your first bill</Button>
+          <Button onClick={handleNewInvoice}>New bill</Button>
         </div>
       ) : (
         <InvoiceTable

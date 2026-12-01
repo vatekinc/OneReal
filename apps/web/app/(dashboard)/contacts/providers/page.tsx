@@ -102,7 +102,7 @@ export default function ProvidersPage() {
       ) : providers.length === 0 ? (
         <div className="rounded-lg border bg-card p-12 text-center">
           <p className="text-muted-foreground mb-4">No service providers yet</p>
-          <Button onClick={handleAdd}>Add your first provider</Button>
+          <Button onClick={handleAdd}>Add provider</Button>
         </div>
       ) : (
         <div className="rounded-lg border">

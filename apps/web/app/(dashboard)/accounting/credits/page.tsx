@@ -113,7 +113,7 @@ export default function CreditsPage() {
       ) : (credits ?? []).length === 0 ? (
         <div className="rounded-lg border bg-card p-12 text-center">
           <p className="text-muted-foreground mb-4">No credits found</p>
-          <Button onClick={() => setCreditDialogOpen(true)}>Create your first credit</Button>
+          <Button onClick={() => setCreditDialogOpen(true)}>New credit</Button>
         </div>
       ) : (
         <CreditTable credits={credits ?? []} onVoid={handleVoid} onApply={handleApply} />

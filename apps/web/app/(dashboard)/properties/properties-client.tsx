@@ -95,7 +95,7 @@ export function PropertiesClient({ orgId }: PropertiesClientProps) {
       ) : properties.length === 0 ? (
         <div className="rounded-lg border bg-card p-12 text-center">
           <p className="text-muted-foreground mb-4">No properties yet</p>
-          <Link href="/properties/new"><Button>Add your first property</Button></Link>
+          <Link href="/properties/new"><Button>Add property</Button></Link>
         </div>
       ) : view === 'table' ? (
         <PropertyList data={properties as any} onDelete={handleDelete} />

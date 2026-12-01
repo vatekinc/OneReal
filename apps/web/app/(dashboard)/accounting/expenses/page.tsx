@@ -128,7 +128,7 @@ export default function ExpensesPage() {
       ) : (expenses as any[]).length === 0 ? (
         <div className="rounded-lg border bg-card p-12 text-center">
           <p className="mb-4 text-muted-foreground">No expenses for this period.</p>
-          <Button onClick={handleAdd}>Add your first expense</Button>
+          <Button onClick={handleAdd}>Add expense</Button>
         </div>
       ) : (
         <Table>
