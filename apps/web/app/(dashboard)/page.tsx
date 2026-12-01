@@ -16,11 +16,27 @@ export default async function DashboardPage() {
     to: now.toISOString().split('T')[0],
   };
 
-  const [portfolioStats, financialStats, recentTransactions] = await Promise.all([
+  // Full previous calendar month, shown as a reference under the month-to-date tiles
+  const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+  const ymd = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const lastMonthRange = { from: ymd(lastMonthStart), to: ymd(lastMonthEnd) };
+
+  const [portfolioStats, financialStats, lastMonthStats, recentTransactions] = await Promise.all([
     getPortfolioStats(auth.supabase, auth.orgId),
     getFinancialStats(auth.supabase, auth.orgId, dateRange),
+    getFinancialStats(auth.supabase, auth.orgId, lastMonthRange),
     getRecentTransactions(auth.supabase, auth.orgId, 10),
   ]);
+
+  const money = (n: number) =>
+    `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  // A margin is only meaningful once the month has both income and expenses
+  const hasMargin = financialStats.total_income > 0 && financialStats.total_expenses > 0;
+  const lastMonthMargin = lastMonthStats.total_income > 0
+    ? `${Math.round((lastMonthStats.net_income / lastMonthStats.total_income) * 100)}%`
+    : '—';
 
   return (
     <div className="space-y-6">
@@ -44,10 +60,10 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard title="Monthly Income" value={`$${financialStats.total_income.toLocaleString()}`} icon={TrendingUp} trend={{ value: financialStats.income_change, positive: financialStats.income_change >= 0 }} />
-        <StatCard title="Monthly Expenses" value={`$${financialStats.total_expenses.toLocaleString()}`} icon={TrendingDown} trend={{ value: financialStats.expense_change, positive: financialStats.expense_change <= 0 }} />
-        <StatCard title="Net Income" value={`$${financialStats.net_income.toLocaleString()}`} icon={DollarSign} description="This month" />
-        <StatCard title="Profit Margin" value={`${financialStats.total_income > 0 ? Math.round((financialStats.net_income / financialStats.total_income) * 100) : 0}%`} icon={Percent} description="This month" />
+        <StatCard title="Monthly Income" value={`$${financialStats.total_income.toLocaleString()}`} icon={TrendingUp} description={`This month · Last month: ${money(lastMonthStats.total_income)}`} />
+        <StatCard title="Monthly Expenses" value={`$${financialStats.total_expenses.toLocaleString()}`} icon={TrendingDown} description={`This month · Last month: ${money(lastMonthStats.total_expenses)}`} />
+        <StatCard title="Net Income" value={`$${financialStats.net_income.toLocaleString()}`} icon={DollarSign} description={`This month · Last month: ${money(lastMonthStats.net_income)}`} />
+        <StatCard title="Profit Margin" value={hasMargin ? `${Math.round((financialStats.net_income / financialStats.total_income) * 100)}%` : '—'} icon={Percent} description={`${hasMargin ? 'This month' : 'Not enough data yet'} · Last month: ${lastMonthMargin}`} />
       </div>
 
       <Card>

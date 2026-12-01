@@ -50,14 +50,24 @@ export async function getProperty(client: Client, propertyId: string) {
 export async function getPortfolioStats(client: Client, orgId: string) {
   const { data: properties, error } = await client
     .from('properties')
-    .select('id, units(id, status, rent_amount)')
+    .select('id, units(id, status, rent_amount, leases(status, rent_amount))')
     .eq('org_id', orgId);
 
   if (error) throw error;
 
-  const allUnits = (properties ?? []).flatMap((p) => p.units ?? []);
+  const allUnits = (properties ?? []).flatMap((p: any) => p.units ?? []) as any[];
   const occupiedUnits = allUnits.filter((u) => u.status === 'occupied');
-  const totalRent = allUnits.reduce((sum, u) => sum + (Number(u.rent_amount) || 0), 0);
+  // Rent lives on leases: sum current (active / month-to-month) lease rent per unit,
+  // falling back to the unit's own rent_amount when it has no current lease.
+  const totalRent = allUnits.reduce((sum, u) => {
+    const current = (u.leases ?? []).filter(
+      (l: any) => l.status === 'active' || l.status === 'month_to_month',
+    );
+    const unitRent = current.length > 0
+      ? current.reduce((s: number, l: any) => s + (Number(l.rent_amount) || 0), 0)
+      : Number(u.rent_amount) || 0;
+    return sum + unitRent;
+  }, 0);
 
   return {
     total_properties: properties?.length ?? 0,
