@@ -44,12 +44,12 @@ export default function IncomingPage() {
   const [propertyFilter, setPropertyFilter] = useState('');
   const [tenantFilter, setTenantFilter] = useState('');
 
-  // 'outstanding' = everything due on or before today (local date), no lower bound
-  const resolvedDates = useMemo<{ from?: string; to?: string } | undefined>(() => {
+  // 'outstanding' = everything already issued (issued on or before today, local date), no lower bound
+  const resolvedDates = useMemo<{ from?: string; to?: string; issuedTo?: string } | undefined>(() => {
     if (dateRange === 'outstanding') {
       const d = new Date();
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      return { to: today };
+      return { issuedTo: today };
     }
     return resolveDateRange(dateRange);
   }, [dateRange]);
@@ -78,6 +78,7 @@ export default function IncomingPage() {
     search: search || undefined,
     from: resolvedDates?.from,
     to: resolvedDates?.to,
+    issuedTo: resolvedDates?.issuedTo,
   });
 
   // Filter out void for "all" tab

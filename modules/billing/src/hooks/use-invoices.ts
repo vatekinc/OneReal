@@ -13,6 +13,8 @@ export interface InvoiceFilters {
   search?: string;
   from?: string;
   to?: string;
+  /** Only invoices issued on or before this date (YYYY-MM-DD) */
+  issuedTo?: string;
 }
 
 export function useInvoices(filters: InvoiceFilters) {
@@ -54,6 +56,9 @@ export function useInvoices(filters: InvoiceFilters) {
       }
       if (filters.to) {
         query = query.lte('due_date', filters.to);
+      }
+      if (filters.issuedTo) {
+        query = query.lte('issued_date', filters.issuedTo);
       }
 
       query = query.limit(500);
