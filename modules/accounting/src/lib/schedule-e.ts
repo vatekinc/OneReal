@@ -188,14 +188,14 @@ export function buildScheduleETransactions(raw: ScheduleERawData, year: number):
         description: `${app.invoice_number} ${app.invoice_description} (credit: ${credit.reason})`,
         amount: app.amount,
         default_line: SCHEDULE_E_INCOME_LINE,
-        default_included: !app.is_deposit && !countedEarlier,
-        needs_review: manual && !app.is_deposit,
+        default_included: !app.is_deposit && !countedEarlier && !manual,
+        needs_review: false,
         note: app.is_deposit
           ? DEPOSIT_NOTE
           : countedEarlier
             ? 'Received in an earlier year, so it belongs on that year.'
             : manual
-              ? 'Manual credit. Keep it ticked if the tenant paid this money; untick it if it was a discount.'
+              ? 'A manual credit is a discount, not money received. Tick it only if the tenant really paid this amount.'
               : null,
       });
     }

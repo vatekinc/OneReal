@@ -7,6 +7,9 @@ interface RecentTransactionsProps {
   transactions: RecentTransaction[];
 }
 
+// Deposits are held for the tenant: neither income nor an expense.
+const isDeposit = (t: RecentTransaction) => t.category === 'deposit' || t.category === 'deposit_refund';
+
 export function RecentTransactions({ transactions }: RecentTransactionsProps) {
   if (transactions.length === 0) {
     return (
@@ -37,10 +40,10 @@ export function RecentTransactions({ transactions }: RecentTransactionsProps) {
             </Badge>
             <span
               className={`text-sm font-medium ${
-                t.type === 'income' ? 'text-green-600' : 'text-red-600'
+                isDeposit(t) ? 'text-muted-foreground' : t.type === 'income' ? 'text-green-600' : 'text-red-600'
               }`}
             >
-              {t.type === 'income' ? '+' : '-'}${t.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              {isDeposit(t) ? '' : t.type === 'income' ? '+' : '-'}${t.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </span>
           </div>
         </div>

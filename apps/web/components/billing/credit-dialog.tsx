@@ -32,7 +32,7 @@ export function CreditDialog({ open, onOpenChange, defaultTenantId }: CreditDial
   const form = useForm<CreditFormValues>({
     resolver: zodResolver(creditSchema),
     defaultValues: {
-      source: 'manual',
+      source: 'advance_payment',
       tenant_id: defaultTenantId ?? '',
       lease_id: null,
       property_id: null,
@@ -53,7 +53,7 @@ export function CreditDialog({ open, onOpenChange, defaultTenantId }: CreditDial
   useEffect(() => {
     if (open) {
       form.reset({
-        source: 'manual',
+        source: 'advance_payment',
         tenant_id: defaultTenantId ?? '',
         lease_id: null,
         property_id: null,
