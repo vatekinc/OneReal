@@ -182,6 +182,7 @@ const landlordSections: GuideSection[] = [
     bullets: [
       { term: 'Financial Reports', text: 'P&L statement, cash flow, invoice aging, and rent collection — each exportable to CSV.' },
       { term: 'Statements', text: 'Per-tenant and owner statements for a chosen period.' },
+      { term: 'Schedule E', text: 'Rental income and expenses by tax line for a year. Open Statements, choose Schedule E, select a property, and tick the transactions to include.' },
     ],
   },
   {

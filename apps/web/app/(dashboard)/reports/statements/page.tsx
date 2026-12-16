@@ -27,6 +27,10 @@ const RentRollTable = dynamic(
   () => import('@/components/reports/rent-roll-table').then((m) => ({ default: m.RentRollTable })),
   { ssr: false, loading: () => <div className="h-[300px] animate-pulse rounded-md bg-muted" /> }
 );
+const ScheduleE = dynamic(
+  () => import('@/components/reports/schedule-e').then((m) => ({ default: m.ScheduleE })),
+  { ssr: false, loading: () => <div className="h-[300px] animate-pulse rounded-md bg-muted" /> }
+);
 
 export default function StatementsPage() {
   const { activeOrg } = useUser();
@@ -47,7 +51,7 @@ export default function StatementsPage() {
 
   // ── Data fetching ──
   const { data: tenants } = useTenants({ orgId });
-  const { data: propertiesResult } = useProperties({ orgId });
+  const { data: propertiesResult } = useProperties({ orgId, pageSize: 1000 });
   const allProperties = propertiesResult?.data ?? [];
 
   const tenantDateRangeEffective = tenantDateRange.from && tenantDateRange.to
@@ -135,6 +139,7 @@ export default function StatementsPage() {
           <TabsTrigger value="tenant">Tenant Statement</TabsTrigger>
           <TabsTrigger value="property">Property Statement</TabsTrigger>
           <TabsTrigger value="rent-roll">Rent Roll</TabsTrigger>
+          <TabsTrigger value="schedule-e">Schedule E</TabsTrigger>
         </TabsList>
 
         {/* ── Tenant Statement ── */}
@@ -249,6 +254,11 @@ export default function StatementsPage() {
               ) : null}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* ── Schedule E ── */}
+        <TabsContent value="schedule-e" className="mt-4">
+          <ScheduleE orgId={orgId} properties={allProperties as any[]} />
         </TabsContent>
       </Tabs>
     </div>

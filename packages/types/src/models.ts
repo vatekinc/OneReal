@@ -488,7 +488,10 @@ export interface TenantStatementRow {
 export interface PropertyStatementRow {
   txn_date: string;
   sort_key: number;
-  txn_type: 'rent_charge' | 'rent_payment' | 'credit_issued' | 'credit_applied' | 'expense_bill' | 'expense_payment' | 'income' | 'expense';
+  txn_type:
+    | 'rent_charge' | 'rent_payment' | 'credit_issued' | 'credit_applied'
+    | 'expense_bill' | 'expense_payment' | 'income' | 'expense' | 'advance_payment'
+    | 'deposit_charge' | 'deposit_received' | 'deposit_refund';
   tenant_or_vendor: string | null;
   description: string;
   income_amount: number;
@@ -507,6 +510,78 @@ export interface RentRollRow {
   future_due: number;
   credit_balance: number;
   net_due: number;
+}
+
+// ── Schedule E worksheet ────────────────────────────────────
+
+export type ScheduleESource = 'income' | 'expense' | 'credit';
+
+/** Ledger rows behind the Schedule E worksheet, one entry per cash event. */
+export interface ScheduleERawData {
+  income: Array<{
+    id: string;
+    property_id: string;
+    amount: number;
+    income_type: string;
+    description: string;
+    transaction_date: string;
+    created_at: string;
+    invoice_number: string | null;
+    invoice_description: string | null;
+    is_deposit: boolean;
+    tenant_name: string | null;
+  }>;
+  expenses: Array<{
+    id: string;
+    property_id: string;
+    amount: number;
+    expense_type: string;
+    description: string;
+    transaction_date: string;
+    invoice_number: string | null;
+    invoice_description: string | null;
+    vendor_name: string | null;
+  }>;
+  credits: Array<{
+    id: string;
+    amount: number;
+    reason: string;
+    source: 'manual' | 'overpayment' | 'advance_payment';
+    status: string;
+    created_at: string;
+    tenant_name: string | null;
+    applications: Array<{
+      id: string;
+      amount: number;
+      applied_at: string;
+      invoice_number: string;
+      invoice_description: string;
+      property_id: string | null;
+      is_deposit: boolean;
+    }>;
+  }>;
+}
+
+/** The user's saved choice for one transaction. Null line/amount = the default. */
+export interface ScheduleESelection {
+  source: ScheduleESource;
+  source_id: string;
+  included: boolean;
+  line: number | null;
+  amount: number | null;
+}
+
+/** Per-property, per-year figures that are not in the ledger. */
+export interface ScheduleEPropertyYear {
+  property_id: string;
+  tax_year: number;
+  included: boolean;
+  fair_rental_days: number | null;
+  personal_use_days: number | null;
+  mortgage_interest: number | null;
+  escrow_taxes: number | null;
+  escrow_insurance: number | null;
+  depreciation: number | null;
 }
 
 // --- Plan types ---

@@ -8,6 +8,7 @@ export * from './queries/properties';
 export * from './queries/units';
 export * from './queries/financial';
 export * from './queries/statements';
+export * from './queries/schedule-e';
 export * from './queries/plans';
 
 // Server-only export is at @onereal/database/server

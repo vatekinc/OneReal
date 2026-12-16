@@ -18,6 +18,10 @@ const typeBadge: Record<string, { label: string; className: string }> = {
   credit_applied: { label: 'Credit Applied', className: 'bg-purple-100 text-purple-800' },
   expense_bill: { label: 'Expense Bill', className: 'bg-red-100 text-red-800' },
   expense_payment: { label: 'Expense Payment', className: 'bg-orange-100 text-orange-800' },
+  advance_payment: { label: 'Advance Payment', className: 'bg-blue-100 text-blue-800' },
+  deposit_charge: { label: 'Deposit Charge', className: 'bg-yellow-100 text-yellow-800' },
+  deposit_received: { label: 'Deposit Received', className: 'bg-yellow-100 text-yellow-800' },
+  deposit_refund: { label: 'Deposit Refund', className: 'bg-yellow-100 text-yellow-800' },
   income: { label: 'Income', className: 'bg-gray-100 text-gray-800' },
   expense: { label: 'Expense', className: 'bg-gray-100 text-gray-800' },
 };
