@@ -13,6 +13,23 @@ export interface ExpenseFilters {
   providerId?: string;
 }
 
+/** Counts saved expenses with the same property, type, amount and date, to warn before adding one twice. */
+export async function countMatchingExpenses(
+  orgId: string,
+  match: { property_id: string; expense_type: string; amount: number; transaction_date: string },
+): Promise<number> {
+  const { count, error } = await (createClient() as any)
+    .from('expenses')
+    .select('id', { count: 'exact', head: true })
+    .eq('org_id', orgId)
+    .eq('property_id', match.property_id)
+    .eq('expense_type', match.expense_type)
+    .eq('amount', match.amount)
+    .eq('transaction_date', match.transaction_date);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export function useExpenses(filters: ExpenseFilters) {
   return useQuery({
     queryKey: ['expenses', filters],

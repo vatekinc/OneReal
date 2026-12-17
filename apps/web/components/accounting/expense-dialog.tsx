@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { expenseSchema, type ExpenseFormValues } from '@onereal/accounting';
+import { countMatchingExpenses, expenseSchema, type ExpenseFormValues } from '@onereal/accounting';
 import { createExpense } from '@onereal/accounting/actions/create-expense';
 import { updateExpense } from '@onereal/accounting/actions/update-expense';
 import { useUser } from '@onereal/auth';
@@ -38,9 +38,10 @@ interface ExpenseDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   expense: Expense | null;
+  onSaved?: (values: ExpenseFormValues) => void;
 }
 
-export function ExpenseDialog({ open, onOpenChange, expense }: ExpenseDialogProps) {
+export function ExpenseDialog({ open, onOpenChange, expense, onSaved }: ExpenseDialogProps) {
   const queryClient = useQueryClient();
   const { activeOrg } = useUser();
   const { data: propertiesData } = useProperties({ orgId: activeOrg?.id ?? null });
@@ -145,6 +146,18 @@ export function ExpenseDialog({ open, onOpenChange, expense }: ExpenseDialogProp
       return;
     }
 
+    if (!expense) {
+      // Only a warning: if the check itself fails, let the save go ahead.
+      const matches = await countMatchingExpenses(activeOrg.id, values).catch(() => 0);
+      if (matches > 0) {
+        const label = expenseTypeLabels[values.expense_type] ?? values.expense_type;
+        const property = selectedProperty?.name ?? 'this property';
+        if (!confirm(
+          `${property} already has a ${label} expense of $${Number(values.amount).toFixed(2)} dated ${values.transaction_date}. Add another one?`,
+        )) return;
+      }
+    }
+
     const result = expense
       ? await updateExpense(expense.id, values)
       : await createExpense(activeOrg.id, values);
@@ -155,6 +168,7 @@ export function ExpenseDialog({ open, onOpenChange, expense }: ExpenseDialogProp
       queryClient.invalidateQueries({ queryKey: ['financial-stats'] });
       onOpenChange(false);
       form.reset();
+      onSaved?.(values);
     } else {
       toast.error(result.error);
     }
@@ -280,7 +294,7 @@ export function ExpenseDialog({ open, onOpenChange, expense }: ExpenseDialogProp
             )} />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button type="submit">{expense ? 'Update' : 'Create'}</Button>
+              <Button type="submit" disabled={form.formState.isSubmitting}>{expense ? 'Update' : 'Create'}</Button>
             </div>
           </form>
         </Form>

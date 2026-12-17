@@ -5,7 +5,7 @@ export { recurringExpenseSchema, type RecurringExpenseFormValues } from './schem
 
 // Hooks (client-only)
 export { useIncome } from './hooks/use-income';
-export { useExpenses } from './hooks/use-expenses';
+export { useExpenses, countMatchingExpenses } from './hooks/use-expenses';
 export { useFinancialStats } from './hooks/use-financial-stats';
 export { useProfitAndLoss } from './hooks/use-pnl';
 export { useCashFlow } from './hooks/use-cash-flow';

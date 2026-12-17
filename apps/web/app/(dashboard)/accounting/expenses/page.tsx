@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useUser } from '@onereal/auth';
-import { useExpenses } from '@onereal/accounting';
+import { useExpenses, type ExpenseFormValues } from '@onereal/accounting';
 import { deleteExpense } from '@onereal/accounting/actions/delete-expense';
 import { useProperties } from '@onereal/portfolio';
 import { ExpenseDialog } from '@/components/accounting/expense-dialog';
@@ -37,7 +37,12 @@ export default function ExpensesPage() {
   const [search, setSearch] = useState('');
   const [propertyFilter, setPropertyFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
-  const resolved = useMemo(() => resolveDateRange(dateRange), [dateRange]);
+  const resolved = useMemo(() => {
+    const range = resolveDateRange(dateRange);
+    // 3yr and 5yr look back from today; keep future-dated expenses in the list too.
+    const openEnded = dateRange === '3yr' || dateRange === '5yr';
+    return { from: range?.from, to: openEnded ? undefined : range?.to };
+  }, [dateRange]);
   const { data: propertiesData } = useProperties({ orgId: activeOrg?.id ?? null });
   const properties = (propertiesData?.data ?? []) as any[];
   const { data: expenses = [], isLoading } = useExpenses({
@@ -45,8 +50,8 @@ export default function ExpensesPage() {
     propertyId: propertyFilter || undefined,
     expenseType: typeFilter || undefined,
     search: search || undefined,
-    from: resolved?.from,
-    to: resolved?.to,
+    from: resolved.from,
+    to: resolved.to,
   });
 
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
@@ -60,6 +65,29 @@ export default function ExpensesPage() {
   function handleEdit(expense: Expense) {
     setSelectedExpense(expense);
     setExpenseDialogOpen(true);
+  }
+
+  // A saved expense the filters hide looks like it was never saved, so say so.
+  function handleSaved(values: ExpenseFormValues) {
+    const hidden =
+      (!!resolved.from && values.transaction_date < resolved.from) ||
+      (!!resolved.to && values.transaction_date > resolved.to) ||
+      (!!propertyFilter && values.property_id !== propertyFilter) ||
+      (!!typeFilter && values.expense_type !== typeFilter) ||
+      (!!search && !(values.description ?? '').toLowerCase().includes(search.toLowerCase()));
+    if (!hidden) return;
+    toast.info(`Saved, but hidden by your current filters (dated ${values.transaction_date}).`, {
+      duration: 15000,
+      action: {
+        label: 'Show it',
+        onClick: () => {
+          setDateRange('all');
+          setPropertyFilter('');
+          setTypeFilter('');
+          setSearch('');
+        },
+      },
+    });
   }
 
   async function handleDelete(expense: Expense) {
@@ -180,6 +208,7 @@ export default function ExpensesPage() {
         open={expenseDialogOpen}
         onOpenChange={setExpenseDialogOpen}
         expense={selectedExpense}
+        onSaved={handleSaved}
       />
     </div>
   );
